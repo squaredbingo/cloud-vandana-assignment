@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salesforce CRUD Explorer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Loading splash while checking session -->
+    <section id="boot-view" class="center-shell" aria-live="polite">
+      <div class="boot-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="muted">Checking Salesforce session…</p>
+      </div>
+    </section>
+
+    <!-- Unauthenticated View -->
+    <section id="login-view" class="center-shell hidden" aria-labelledby="login-heading">
+      <div class="login-card">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+          </svg>
+        </div>
+        <h1 id="login-heading">Salesforce CRUD Explorer</h1>
+        <p class="login-subtitle">
+          Browse, create, edit, and delete standard Salesforce records
+          (Account, Opportunity, Lead, Contact, Case) securely via OAuth 2.0 + PKCE.
+        </p>
+
+        <a id="login-btn" href="/auth/login" class="btn btn-primary btn-lg">
+          Login with Salesforce
+        </a>
+
+        <p class="login-footnote">
+          Tokens are stored strictly in a server-side HTTP-only session and never exposed to the browser.
+        </p>
+      </div>
+    </section>
+
+    <!-- Authenticated Workspace -->
+    <div id="workspace-view" class="workspace hidden">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              </svg>
+            </span>
+            <span class="brand-title">Salesforce CRUD Explorer</span>
+          </div>
+
+          <div class="user-bar">
+            <div class="user-info">
+              <span id="user-name" class="user-name"></span>
+              <span id="user-username" class="user-username"></span>
+            </div>
+            <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-container">
+        <!-- Central Object Selector + Primary Action -->
+        <section class="toolbar" aria-label="Object controls">
+          <div class="toolbar-spacer" aria-hidden="true"></div>
+
+          <div class="object-picker">
+            <label for="object-select" class="object-picker-label">Standard Object</label>
+            <select id="object-select" class="select-control">
+              <option value="Account">Account</option>
+              <option value="Opportunity">Opportunity</option>
+              <option value="Lead">Lead</option>
+              <option value="Contact">Contact</option>
+              <option value="Case">Case</option>
+            </select>
+          </div>
+
+          <div class="toolbar-actions">
+            <button id="new-record-btn" type="button" class="btn btn-primary">
+              + New Account
+            </button>
+          </div>
+        </section>
+
+        <!-- Status Bar -->
+        <div class="status-strip">
+          <p id="record-summary" class="muted" aria-live="polite"></p>
+        </div>
+
+        <!-- Initial Describe/Records Loading State -->
+        <div id="table-skeleton" class="card empty-state hidden" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="muted">Loading object metadata and records…</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-state" class="card empty-state hidden" role="alert">
+          <p id="error-state-message" class="error-text"></p>
+          <button id="retry-load-btn" type="button" class="btn btn-secondary">Retry</button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="card empty-state hidden">
+          <h2 id="empty-state-title">No records found</h2>
+          <p class="muted">Get started by creating a new record in Salesforce.</p>
+          <button id="empty-create-btn" type="button" class="btn btn-primary">
+            + New Record
+          </button>
+        </div>
+
+        <!-- Records Table -->
+        <div id="table-card" class="card table-card hidden">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Infinite Scroll Sentinel & End/Loading Footer -->
+        <div id="scroll-sentinel" class="scroll-sentinel hidden" aria-live="polite">
+          <div id="more-loading" class="more-loading hidden">
+            <div class="spinner spinner-sm" aria-hidden="true"></div>
+            <span>Loading more records…</span>
+          </div>
+          <p id="end-of-records" class="end-of-records hidden">
+            End of records
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- View Modal -->
+  <div id="view-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="view-modal-title">Record Details</h2>
+        <button type="button" class="icon-btn" data-close-modal="view-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="view-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="view-to-edit-btn" type="button" class="btn btn-secondary">Edit</button>
+        <button type="button" class="btn btn-primary" data-close-modal="view-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Edit Modal -->
+  <div id="form-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="form-modal-title">Create Record</h2>
+        <button type="button" class="icon-btn" data-close-modal="form-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="record-form" novalidate>
+        <div id="form-modal-body" class="modal-body form-grid"></div>
+        <div id="form-error-banner" class="form-error-banner hidden" role="alert"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="form-modal">Cancel</button>
+          <button id="form-submit-btn" type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Confirm Delete</h2>
+        <button type="button" class="icon-btn" data-close-modal="delete-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-modal-message">Are you sure you want to delete this record? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="delete-modal">Cancel</button>
+        <button id="confirm-delete-btn" type="button" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

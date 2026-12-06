@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: salesforce-crud-explorer
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SF_LOGIN_URL
+        value: https://login.salesforce.com
+      - key: SF_CLIENT_ID
+        sync: false
+      - key: SF_CLIENT_SECRET
+        sync: false
+      - key: SF_CALLBACK_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
