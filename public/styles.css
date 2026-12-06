@@ -197,7 +197,7 @@ body {
 }
 
 .topbar-inner {
-  max-width: 1280px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0.8rem 1.25rem;
   display: flex;
@@ -248,7 +248,7 @@ body {
 
 /* Main Workspace */
 .main-container {
-  max-width: 1280px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 1.4rem 1.25rem 3rem;
 }
@@ -335,27 +335,27 @@ body {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   text-align: left;
 }
 
 .data-table thead th {
   background: var(--surface-subtle);
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  padding: 0.8rem 0.95rem;
+  padding: 0.7rem 0.65rem;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .data-table tbody td {
-  padding: 0.78rem 0.95rem;
+  padding: 0.68rem 0.65rem;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
-  max-width: 240px;
+  max-width: 175px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -370,8 +370,26 @@ body {
 }
 
 .actions-col {
+  position: sticky;
+  right: 0;
+  z-index: 2;
   text-align: right !important;
   white-space: nowrap;
+  box-shadow: -6px 0 10px -6px rgba(15, 23, 42, 0.14);
+}
+
+.data-table thead th.actions-col {
+  background: var(--surface-subtle);
+}
+
+.data-table tbody td.actions-col {
+  background: var(--surface);
+  max-width: none;
+  overflow: visible;
+}
+
+.data-table tbody tr:hover td.actions-col {
+  background: #f9fbfd;
 }
 
 .row-actions {

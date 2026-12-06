@@ -59,11 +59,11 @@ export function verifyState(expected, actual) {
   return crypto.timingSafeEqual(a, b);
 }
 
-export function buildAuthorizationUrl({ state, codeChallenge }) {
+export function buildAuthorizationUrl({ state, codeChallenge, redirectUri = process.env.SF_CALLBACK_URL || '' }) {
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: process.env.SF_CLIENT_ID || '',
-    redirect_uri: process.env.SF_CALLBACK_URL || '',
+    redirect_uri: redirectUri,
     scope: 'api refresh_token openid',
     state,
     code_challenge: codeChallenge,
@@ -114,12 +114,16 @@ export function normalizeSalesforceError(status, body, fallbackMessage = 'Salesf
 /**
  * Exchanges the authorization code + PKCE code_verifier for tokens server-side.
  */
-export async function exchangeCodeForTokens({ code, codeVerifier }) {
+export async function exchangeCodeForTokens({
+  code,
+  codeVerifier,
+  redirectUri = process.env.SF_CALLBACK_URL || '',
+}) {
   const params = new URLSearchParams({
     grant_type: 'authorization_code',
     code,
     client_id: process.env.SF_CLIENT_ID || '',
-    redirect_uri: process.env.SF_CALLBACK_URL || '',
+    redirect_uri: redirectUri,
     code_verifier: codeVerifier,
   });
 

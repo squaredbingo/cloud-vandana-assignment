@@ -74,6 +74,22 @@ A lightweight web application for browsing, creating, viewing, editing, and dele
 
 ---
 
+### Optional: Seed Sample Data
+
+To **clear all existing records** across the 5 objects (`Case`, `Opportunity`, `Contact`, `Lead`, `Account`) and populate realistic sample data (**25 Accounts** for testing infinite scroll pagination, plus **10 Opportunities, 10 Leads, 10 Contacts, and 10 Cases**):
+
+```bash
+npm run seed
+```
+
+Optional flags:
+- **Only clear all data without seeding:** `npm run seed:clear` (or `node seed.js --clear-only`)
+- **Append sample data without clearing existing records:** `node seed.js --no-clean`
+
+`seed.js` opens a one-time OAuth 2.0 + PKCE login on `http://localhost:3000/auth/callback`, reads your org's active picklist values via Salesforce `describe`, and inserts the sample records.
+
+---
+
 ### 4. Deploy to Render (Free Tier)
 
 1. Push this repository to GitHub or GitLab.
